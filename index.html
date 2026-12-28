@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confessions</title>
+<meta name="description" content="Historical confession albums and questionnaires from nineteenth-century thinkers.">
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1120px;padding:24px;line-height:1.55}
+header{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;margin-bottom:20px}
+h1,h2,h3{line-height:1.22}
+header h1{margin:0}
+nav, .tools, .pager{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+input,select,button{font-size:1rem;padding:8px;max-width:100%}
+button{cursor:pointer}
+#layout{display:grid;grid-template-columns:minmax(180px, 1fr) minmax(0, 3fr);gap:36px;align-items:start}
+aside ol{padding-left:0;list-style:none;margin-top:12px}
+aside li{margin:0 0 16px}
+aside small{display:block}
+aside input[type="search"]{width:100%}
+.filter{display:flex;align-items:center;gap:6px;margin-top:12px}
+.filter input{width:auto;margin-left:0}
+.famous-star{color:#b00000;font-weight:bold;margin-left:3px}
+#search-status{margin-top:12px}
+#collection-list{max-height:70vh;overflow-y:auto}
+main{min-width:0}
+article{max-width:720px}
+article h2{margin-top:0;margin-bottom:6px}
+.meta{margin:0 0 16px}
+.reading-label{margin-top:0}
+dl{margin:24px 0;display:grid;grid-template-columns:minmax(130px, 1fr) minmax(0, 1.75fr);column-gap:24px}
+dt,dd{margin:0;padding:13px 0;border-bottom:1px solid}
+dd p{margin:0}
+dd p+p{margin:8px 0 0}
+dd small{display:block}
+details{margin:20px 0}
+details summary{cursor:pointer}
+.pager{justify-content:space-between;margin-top:24px}
+#comparison{max-width:850px}
+#compare-results{margin-top:16px}
+.compare-answer{padding:16px 0;border-bottom:1px solid}
+.compare-answer:first-child{padding-top:0}
+.compare-answer:last-child{border-bottom:0}
+.compare-answer h3{margin:0 0 6px;font-size:1.17rem}
+.compare-answer small{display:block}
+.compare-answer .variant{margin-top:10px}
+.compare-answer .respondent{margin:8px 0 0;font-size:1rem;font-weight:normal}
+#compare-select{max-width:100%}
+footer{margin-top:44px}
+#collection-list [aria-current="page"]{font-weight:bold}
+[hidden]{display:none!important}
+@media(max-width:700px){body{padding:16px}#layout{display:block}aside{margin-bottom:24px}aside ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;max-height:240px;overflow-y:auto}aside li{margin-bottom:8px}dl{display:block}dt{border-bottom:0;padding:12px 0 2px}dd{padding:0 0 12px}.pager{gap:8px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Confessions</h1>
+<nav aria-label="Views"><a href="#read/marx" id="read-link">Read</a><a href="#compare/happiness" id="compare-link">Compare answers</a><a href="#about" id="about-link">About</a></nav>
+</header>
+<hr>
+<div id="layout">
+<aside aria-label="Collection">
+<label for="search">Find a thinker or answer</label>
+<input type="search" id="search" placeholder="Search the collection" autocomplete="off">
+<label class="filter"><input type="checkbox" id="famous-only"> Famous figures only <span class="famous-star" aria-hidden="true">*</span></label>
+<label for="scope">Collection</label>
+<select id="scope"><option value="all">All collections</option><option value="personal">Personal confessions (1861–1902)</option><option value="literary">Literary confessions (1923–1927)</option></select>
+<div id="search-status" aria-live="polite"></div>
+<ol id="collection-list"></ol>
+</aside>
+<main id="main" tabindex="-1">
+<section id="reader" aria-label="Questionnaire">
+<article id="entry"></article>
+<div class="pager"><button id="prev">Previous</button><button id="random">Random</button><button id="next">Next</button></div>
+</section>
+<section id="comparison" hidden>
+<h2>Compare answers</h2>
+<label for="compare-select">Question</label>
+<select id="compare-select"></select>
+<div id="compare-results"></div>
+</section>
+<section id="about" hidden>
+<h2>About the collection</h2>
+<p><a href="https://en.wikipedia.org/wiki/Confession_album" target="_blank" rel="noopener noreferrer">Confession albums</a> were a nineteenth-century pastime in which friends answered questions about their character, tastes, and ideals. The tradition later became especially associated with Marcel Proust.</p>
+<p>This collection brings together questionnaires by writers, philosophers, artists, and other figures from the nineteenth and early twentieth centuries. Read their confessions individually or compare how different people answered the same question. Each entry links to its historical sources.</p>
+<p>A red asterisk marks a widely recognized figure.</p>
+</section>
+</main>
+</div>
+<script>
+const questions = {
+ virtue:"Favorite virtue", man:"Most admired quality in a man", woman:"Most admired quality in a woman",
+ character:"Defining characteristic", occupation:"Favorite occupation", happiness:"Idea of happiness",
+ misery:"Idea of misery", toleration:"Fault most easily forgiven", detest:"Most disliked vice",
+ aversion:"Greatest aversion", history:"Least admired historical figures",
+ hero:"Favorite hero", heroine:"Favorite heroine", fictionHero:"Favorite fictional hero", fictionHeroine:"Favorite fictional heroine",
+ poet:"Favorite poets", prose:"Favorite prose writers", artists:"Favorite painters and composers", painter:"Favorite painters", composer:"Favorite composers",
+ color:"Favorite color", flower:"Favorite flower", colorFlower:"Favorite color and flower", food:"Favorite food and drink",
+ names:"Favorite names", maxim:"Maxim", motto:"Motto", eyes:"Favorite eye and hair color", other:"If not yourself, who would you be?",
+ place:"Where would you like to live?", mind:"Present state of mind", fault:"Chief fault", friends:"Most valued quality in friends",
+ bird:"Favorite bird", gift:"Desired gift of nature", death:"Preferred way to die", aim:"Aim in life", dream:"Dream",
+ appearance:"Distinguishing feature of appearance", profession:"What would you have liked to become?", military:"Most admired military achievement",
+ reform:"Most admired reform", words:"Sweetest words", sadWords:"Saddest words", nature:"Favorite natural object", book:"Book for an hour"
+};
+const entries = [
+ {id:"marx",name:"Karl Marx",life:"1818–1883",occupation:"Philosopher and political economist",date:"1 April 1865",place:"Zalt-Bommel, Netherlands",title:"Confession",status:"Reading edition",note:"Marx completed a questionnaire while visiting his uncle Lion Philips. The archive also records variant answers in his daughter Jenny’s album, written in Laura Marx’s hand.",sources:[["Marxists Internet Archive - 1865 confession and Jenny’s album","https://www.marxists.org/archive/marx/works/1865/04/01.htm"],["Metro - Marx’s confession","https://www.metro.org.br/en/editor/karl-marxs-confession/"]],rows:[
+ ["virtue","Simplicity"],["man","Strength"],["woman","Weakness"],["character","Single-mindedness"],["occupation","Looking at Netchen (Antoinette Philips)","1865","Reading voraciously","Jenny’s album"],["detest","Servility"],["toleration","Being too easily taken in"],["happiness","To fight"],["misery","To submit"],["aversion","Martin Tupper","1865","Tupper and violet-scented powder","Jenny’s album"],["hero","Spartacus and Johannes Kepler"],["heroine","Gretchen, from Goethe’s Faust"],["poet","Aeschylus and Shakespeare","1865","Dante, Aeschylus, Shakespeare and Goethe","Jenny’s album"],["prose","Diderot","1865","Diderot, Lessing, Hegel and Balzac","Jenny’s album"],["flower","Daphne","1865","Laurel","Jenny’s album"],["food","Fish"],["maxim","Nothing human is alien to me"],["motto","Doubt everything"],["color","Red"],["eyes","Black"],["names","Jenny and Laura"],["history",null]]},
+ {id:"engels",name:"Friedrich Engels",life:"1820–1895",occupation:"Philosopher and socialist theorist",date:"April 1868",place:"London",title:"Confession",status:"Reading edition",note:"Engels answered a confession questionnaire in London in early April 1868. His replies are notably playful.",sources:[["Marxists Internet Archive - Engels’ confession","https://www.marxists.org/archive/marx/works/1868/04/01.htm"],["Wikirouge - Collected Works, vol. 43","https://wikirouge.net/texts/en/Frederick_Engels%E2%80%99_%E2%80%9CConfession%E2%80%9D%2C_early_April_1868"]],rows:[
+ ["virtue","Good cheer"],["man","Keeping out of others’ affairs"],["woman","Not losing things"],["character","Knowing a little about everything, but incompletely"],["happiness","Château Margaux 1848"],["misery","A visit to the dentist"],["toleration","All kinds of excess"],["detest","Hypocrisy"],["aversion","Pretentious, haughty women"],["history","Charles Spurgeon"],["occupation","Exchanging jokes and teasing"],["hero","No one"],["heroine","Too numerous to choose"],["poet","Reynard the Fox, Shakespeare, Ariosto and others"],["prose","Goethe, Lessing and Dr. Samelson"],["flower","Bluebell"],["color","Anything except aniline dyes"],["food","Salad when cold, Irish stew when hot"],["maxim","Having no maxims"],["motto","Take it aisy"]]},
+ {id:"wilde",name:"Oscar Wilde",life:"1854–1900",occupation:"Writer and playwright",date:"1877",place:"Oxford, England",title:"Mental Photographs",status:"Selected responses",note:"Wilde filled in an album of tastes, habits and convictions as a young man at Oxford. The surviving entry contains 39 responses; this is a selection documented by the auction catalogue and press accounts.",sources:[["Sotheby’s - Oscar Wilde manuscript","https://www.sothebys.com/en/articles/a-spectacular-collection-of-works-by-oscar-wilde"],["The Art Newspaper - manuscript and selected responses","https://www.theartnewspaper.com/2020/08/03/youthful-oscar-wildes-witty-qanda-goes-under-the-hammer-at-sothebys"],["Sotheby’s - additional responses","https://instagrammernews.com/detail/2368220320177161778"]],rows:[
+ ["occupation","Reading my own sonnets"],["woman","The ability to become either Cleopatra or Saint Catherine"],["happiness","Complete command of other people’s minds, even with a persistent toothache"],["misery","A respectable, impoverished life in an unknown village"],["dream","Having a haircut"],["nature","The sea, without bathing machines"],["book","He does not pick up books for merely an hour"],["words","Well done!"],["sadWords","Failure"],["aim","Success: fame or even notoriety"]]},
+ {id:"proust-young",name:"Marcel Proust",life:"1871–1922",occupation:"Novelist",date:"c. 1885–1887",place:"France",title:"Antoinette Faure’s album",status:"English translation",note:"Proust answered in French in the English-language album belonging to his friend Antoinette Faure. Its entries date from the mid-1880s; the precise date of Proust’s answers is disputed.",sources:[["University of Illinois - Kolb-Proust Archive","https://www.library.illinois.edu/rbx/kolbproust/proust/qst/"],["Mercure de France, 1925 - French text","https://fr.wikisource.org/wiki/Questionnaire_de_Proust_(Mercure_de_France,_1925)"]],rows:[
+ ["virtue","All universal virtues, those not peculiar to a particular sect."],["man","Intelligence and moral sense."],["woman","Gentleness, naturalness and intelligence."],["occupation","Reading, daydreaming, poetry, history and the theatre."],["character",null],["happiness","To live near everyone I love, with the pleasures of nature, plenty of books and musical scores, and a French theatre nearby."],["misery","Being separated from Mama."],["colorFlower","I love all colors; as for flowers, I don't know."],["other","Since I don't need to ask myself the question, I'd rather leave it unanswered. Still, I would quite have liked to be Pliny the Younger."],["place","In the land of the ideal, or rather of my own ideal."],["prose","George Sand and Augustin Thierry."],["poet","Alfred de Musset."],["artists","Meissonier, Mozart and Gounod."],["hero","A blend of Socrates, Pericles, Muhammad, Musset, Pliny the Younger and Augustin Thierry."],["heroine","A woman of genius living the life of an ordinary woman."],["fictionHero","Romantic, poetic heroes who embody an ideal rather than an example to imitate."],["fictionHeroine","Those who are more than women without ceasing to be women; everything tender, poetic, pure and beautiful of every kind."],["food",null],["names",null],["aversion","People who cannot sense what is good and do not know the sweetness of affection."],["history",null],["mind",null],["toleration","The private lives of people of genius."],["motto","One impossible to sum up, for its simplest expression is all that is beautiful, good and great in nature."]]},
+ {id:"claudel",name:"Camille Claudel",life:"1864–1943",occupation:"Sculptor",date:"16 May 1888",place:"Shanklin, Isle of Wight",title:"Florence Jeans’s album",status:"Selected responses · English translation",note:"Claudel wrote her French replies to an English questionnaire while visiting Florence Jeans. Her answers are irreverent and often deliberately contradictory.",sources:[["C&F Éditions - published excerpt, p. 116","https://cfeditions.com/pagesPubliques/ressources/PagesPubliques_SPECIMEN.pdf#page=116"],["Musée Rodin - Camille Claudel","https://www.musee-rodin.fr/ressources/rodin-et-artistes/camille-claudel"],["Additional French transcription","https://suitedeideias.blogspot.com/2015/12/camille-claudel-08121864.html"]],rows:[
+ ["virtue","I have none; they are all boring."],["man","Obeying his wife."],["woman","Driving her husband mad."],["occupation","Doing nothing."],["character","Caprice and inconstancy."],["happiness","Marrying General Boulanger."],["misery","Being the mother of numerous children."],["colorFlower","The color that changes the most and the flower that never changes."],["other","A cab horse in Paris."],["poet","One who does not write verse."],["artists","Myself."],["heroine","Louise Michel."],["fictionHero","Richard III."],["fictionHeroine","Lady Macbeth."],["mind","Too difficult to say."],["toleration","I tolerate every fault of my own, but none in other people."],["motto","A bird in the hand is worth two in the bush."]]},
+ {id:"debussy",name:"Claude Debussy",life:"1862–1918",occupation:"Composer",date:"1889",place:"Paris",title:"Salon questionnaire",status:"Selected responses · English translation",note:"Reportedly filled in at the salon of Stéphane Mallarmé in 1889. This reading edition translates the replies from published German accounts; it is not a translation checked against the original manuscript.",sources:[["Deutschlandfunk Kultur - Debussy’s 1889 questionnaire","https://www.deutschlandfunkkultur.de/claude-debussy-nichts-ist-musikalischer-als-ein-100.html"],["Bühnen Halle - concert programme, p. 8","https://www.buehnen-halle.de/media/filer_public/d6/3c/d63ca41d-9d3f-45e1-9131-6919bbbe6717/tv_famkonzert_reise_nach_paris.pdf#page=8"]],rows:[
+ ["man","Willpower."],["woman","Charm."],["appearance","My hair."],["happiness","To love."],["misery","Being too hot."],["colorFlower","Violet; violets."],["profession","A painter."],["other","A sailor."],["poet","Baudelaire."],["artists","Gustave Moreau, Palestrina, Bach and Wagner."],["occupation","Reading while smoking fine tobacco."],["place","Anywhere outside the world."],["prose","Flaubert and Edgar Allan Poe."],["food","Russian cooking; coffee."],["aversion","Amateurs and excessively beautiful women."],["mind","Sad and contemplative."],["toleration","Mistakes in harmony."],["motto","Ever higher."]]},
+ {id:"proust-later",name:"Marcel Proust",life:"1871–1922",occupation:"Novelist",date:"c. 1890–1893",place:"France",title:"Marcel Proust par lui-même",status:"English translation",note:"A later questionnaire with a partly different set of prompts, probably answered around or after Proust’s period of military service in 1889–1890. The date is approximate.",sources:[["University of Illinois - Kolb-Proust Archive","https://www.library.illinois.edu/rbx/kolbproust/proust/qst/"]],rows:[
+ ["character","The need to be loved; more precisely, the need to be caressed and spoiled, far more than to be admired."],["man","Feminine charms."],["woman","Manly virtues and frankness in friendship."],["friends","Tenderness toward me, if their personality is exquisite enough to make that tenderness precious."],["fault","Not knowing how, or being unable, to will."],["occupation","Loving."],["happiness","I fear it may not be lofty enough. I dare not say it, for fear of destroying it by saying it."],["misery","Never having known my mother or grandmother."],["other","Myself, as those I admire would wish me to be."],["place","Somewhere that certain things I long for would happen as if by magic, and affection would always be returned."],["color","Beauty lies not in colors but in their harmony."],["flower","Hers, and after that all of them."],["bird","The swallow."],["prose","At present, Anatole France and Pierre Loti."],["poet","Baudelaire and Alfred de Vigny."],["fictionHero","Hamlet."],["fictionHeroine","Bérénice."],["composer","Beethoven, Wagner and Schumann."],["painter","Leonardo da Vinci and Rembrandt."],["hero","M. Darlu and M. Boutroux."],["heroine","Cleopatra."],["names","I have only one at a time."],["aversion","What is bad in myself."],["history","I am not sufficiently educated."],["military","My own voluntary service!"],["reform",null],["gift","Willpower, and powers of attraction."],["death","Better than I am, and loved."],["mind","Boredom at having thought about myself in answering all these questions."],["toleration","Those I understand."],["motto","I would be too afraid it might bring me bad luck."]]},
+ {id:"mallarme",name:"Stéphane Mallarmé",life:"1842–1898",occupation:"Poet",date:"Date uncertain",place:"France",title:"Confession questionnaire",status:"English translation",note:"The Musée départemental Stéphane Mallarmé publishes this questionnaire alongside the responses of Méry Laurent. The museum’s page does not date the replies.",sources:[["Musée départemental Stéphane Mallarmé - French answers","https://www.musee-mallarme.fr/fr/actualites/un-mardi-avec-mallarme-le-questionnaire-de-proust"]],rows:[
+ ["virtue","Childhood."],["man","Promptness in payments due to me."],["woman","All of them."],["occupation","(That is indiscreet.)"],["character","Lacking one."],["happiness","Dreaming."],["misery","Not lighting a cigar."],["colorFlower","The whiteness of paper; the mouth."],["other","Everyone."],["place","I won't say, so that I can go there alone."],["prose","Those who write verse."],["poet","A few, myself among them."],["artists","The setting sun and the wind."],["hero","Unknown people."],["heroine","Unknown people."],["fictionHero","Hamlet."],["fictionHeroine","Medusa."],["food","Whatever my neighbor cuts and pours for me."],["names","First Méry, then Laurent."],["aversion","Another person."],["history","The principal figures."],["mind","A readiness to be deluded."],["toleration","The one they manage to hide from me."],["motto","Straight ahead."]]}
+];
+
+// Additional prompts retain their distinct meanings rather than forcing a match.
+Object.assign(questions, {
+  country:"Favorite country", government:"Preferred form of government", temperament:"Preferred temperament",
+  pleasure:"Favorite pleasure", passion:"Favorite passion", sensation:"Favorite sensation", wishes:"Greatest wishes",
+  admiredPerson:"Most admired person", favoriteBook:"Favorite book", hour:"Favorite hour of the day", tree:"Favorite tree",
+  perfume:"Favorite perfume", beauty:"Favorite type of beauty", poetess:"Favorite female poet",
+  dread:"Greatest fear", sublimePassion:"Noblest passion", pastime:"Favorite pastime",
+  friendshipBelief:"Do you believe in friendship?", foreignPeople:"Favorite foreign people", animal:"Favorite animal"
+});
+
+entries.push(
+ {id:"jenny-westphalen",name:"Jenny von Westphalen",life:"1814–1881",occupation:"Political writer and editor",date:"1865",place:"London",title:"Jenny Marx’s album",status:"Reading edition from manuscript",note:"The original sheet in her eldest daughter’s album is held by RGASPI (F.1, Op.1, D.6113, L.2). Her choices include the importance of health and independence.",sources:[["RGASPI facsimile - Jenny von Westphalen","https://commons.wikimedia.org/wiki/File:Jenny_von_Westphalen%27s_Confession_questionnaire_from_Jenny_Marx%27s_Album_RGASPI._F.1._Op.1._D.6113._L.2.jpg"]],rows:[
+ ["virtue","Sincerity"],["man","Perseverance"],["woman","Affection"],["character","Sensitivity"],["happiness","Health"],["misery","Dependence"],["toleration","Indecision"],["detest","Ingratitude"],["aversion","Debts"],["occupation","Needlework"],["poet","Goethe"],["prose","Martin Luther"],["hero","Coriolanus"],["heroine","Florence Nightingale"],["flower","Rose"],["color","Blue"],["maxim","Never mind"],["motto","Nil desperandum (never despair)"]]},
+ {id:"jenny-longuet",name:"Jenny Marx Longuet",life:"1844–1883",occupation:"Journalist and political activist",date:"1865",place:"London",title:"Her own confession album",status:"Reading edition from manuscript",note:"The eldest Marx daughter collected the album and answered its questions herself. The answer about misery was crossed out and is not reconstructed.",sources:[["RGASPI facsimile - Jenny Marx Longuet","https://commons.wikimedia.org/wiki/File:Jenny_Marx-Longuet%27s_Confession_questionnaire_from_Jenny_Marx%27s_Album_RGASPI._F.1._Op.1._D.6113._L.2-ob.jpg"]],rows:[
+ ["virtue","Humanity"],["man","Moral courage"],["woman","Devotion"],["happiness","To love"],["misery","Crossed out in the manuscript"],["detest","Envy"],["toleration","Credulity"],["aversion","Prejudice"],["history","Bonaparte and his nephew"],["poet","Shakespeare"],["hero","Gracchus"],["flower","Lily"],["color","Red"],["maxim","To thine own self be true"],["motto","Per aspera ad astra (through hardships to the stars)"]]},
+ {id:"eleanor-marx",name:"Eleanor Marx",life:"1855–1898",occupation:"Socialist writer, translator and organizer",date:"20 March 1865",place:"London",title:"Jenny Marx’s album",status:"Reading edition from manuscript",note:"Eleanor was ten years old when she signed this questionnaire, long before her work as a socialist writer and labour organizer. The original sheet is RGASPI F.1, Op.1, D.6113, L.3.",sources:[["RGASPI facsimile - Eleanor Marx","https://commons.wikimedia.org/wiki/File:Eleanor_Marx%27s_Confession_questionnaire_from_Jenny_Marx%27s_Album_RGASPI._F.1._Op.1._D.6113._L.3.jpg"],["Chūshichi Tsuzuki - The Life of Eleanor Marx (1967), transcription","https://www.scribd.com/document/507131933/Ch%C5%ABshichi-Tsuzuki-The-life-of-Eleanor-Marx-1855-1898-A-socialist-tragedy-Oxford-Clarendon-Press-1967-OCRed"]],rows:[
+ ["virtue","Truth"],["man","Courage"],["woman",null],["character","Curiosity"],["happiness","Champagne"],["misery","Toothache"],["toleration","Skipping school"],["detest","Eve’s Examiner (as transcribed)"],["aversion","Cold mutton"],["occupation","Gymnastics"],["poet","Shakespeare"],["prose","Captain Marryat"],["hero","Garibaldi"],["heroine","Lady Jane Grey"],["flower","All flowers"],["color","White"],["names","Percy, Henry, Charles and Edward"],["maxim","Go ahead"],["motto","Go ahead"]]},
+ {id:"laura-marx",name:"Laura Marx Lafargue",life:"1845–1911",occupation:"Translator and socialist activist",date:"1865",place:"London",title:"Jenny Marx’s album",status:"Reading edition from manuscript",note:"Laura’s English-language confession survives in her sister’s album, RGASPI F.1, Op.1, D.6113, L.4. Her aversion appears to have been left blank; only legible names are included.",sources:[["RGASPI facsimile - Laura Marx Lafargue","https://commons.wikimedia.org/wiki/File:Laura_Marx-Lafargue%27s_Confession_questionnaire_from_Jenny_Marx%27s_Album_RGASPI._F.1._Op.1._D.6113._L.4.jpg"]],rows:[
+ ["virtue","Truth"],["man","Justice"],["woman","Mercy"],["character","Indecisiveness"],["happiness","Knowing that one is loved"],["misery","Self-contempt"],["toleration","Daydreaming"],["detest","Cant"],["aversion",null],["occupation","Reading"],["poet","Shakespeare"],["prose","Cervantes"],["hero","Shelley"],["flower","Rose"],["color","Azure"],["names","Harry, Percy, Edward and Charles"],["maxim","Know thyself"],["motto","Magna est veritas et praevalebit (truth is great and will prevail)"]]},
+ {id:"twain",name:"Mark Twain",life:"1835–1910",occupation:"Humorist and novelist",date:"2 October 1869",place:"United States",title:"Mental Photographs",status:"Satirical reading edition",note:"Twain’s comic response to the confession-album fad appeared in the Buffalo Express as The Latest Novelty, and was later collected as Mental Photographs. His answers were meant as satire rather than solemn self-description.",sources:[["Harold Begbie, The Bed-Book of Happiness (1913), Mental Photographs","https://book.wiki/full-en/pg13457.html"],["Mark Twain’s Sketches (1872), p. 149","https://books.google.com/books?id=UwcCAAAAQAAJ"],["Twain’s Geography - entry for October 2, 1869","https://twainsgeography.com/taxonomy/term/21?page=1"]],rows:[
+ ["color","Anything other than dun"],["tree","One that grows forbidden fruit"],["hour","Time off"],["perfume","Cent, per cent (a pun on interest)"],["beauty","His own"],["names","Maimie for a woman; Tacus and Marius for men"],["painter","Painters of signs"],["poet","Robert Browning, during one of his clear moments"],["poetess","Timothy Titcomb"],["prose","Noah Webster"],["fictionHero","The Napoleon family"],["hero","King Herod"],["book","Rothschild’s pocketbook"],["other","The legendary Wandering Jew, with a comfortable income"],["happiness","Finding all the buttons on"],["misery","An egg breaking in his pocket"],["aversion","He asks what the question means"],["dread","Exposure"],["character","Hunger"],["sublimePassion","To love the enemies of one's sweetheart"],["words","Not guilty"],["aim","To be elsewhere when his end comes"],["motto","Virtue makes a person eccentric"]]},
+ {id:"alfred",name:"Prince Alfred",life:"1844–1900",occupation:"Naval officer and Duke of Edinburgh",date:"16 February 1873",place:"Rome",title:"Confessions",status:"Reading edition",note:"A. M. Broadley’s Chats on Autographs (1910, pp. 148–151) reproduces this confession of Queen Victoria’s second son, later Duke of Saxe-Coburg and Gotha.",sources:[["A. M. Broadley - Chats on Autographs (1910)","https://www.gutenberg.org/files/52112/old/52112-h/52112-h.htm"]],rows:[
+ ["virtue","Self-denial"],["man","Decisiveness and toughness"],["woman","Clothes and makeup"],["occupation","Hunting and horseback riding"],["character","Good nature"],["happiness","A good wife"],["misery","A mother-in-law"],["colorFlower","White; lily of the valley"],["other","Somebody else"],["place","Rome or Vienna"],["prose","Whyte-Melville and Charles Lever"],["poet","Thomas Moore and Walter Scott"],["artists","Raphael and Mendelssohn"],["hero","Bayard and Leonidas"],["heroine","Joan of Arc and Boudica"],["fictionHero","The Claimant and Lord Rivers"],["fictionHeroine","Mother Gamp and Mrs. Brown"],["food","A mutton chop with a glass of porter"],["names","Cerise, Blanche and Georgiana"],["aversion","Flattery"],["history","Gessler and Gambetta"],["mind","Uncertain"],["toleration","Vanity"],["motto","Honi soit qui mal y pense (shame on him who thinks evil of it)"]]},
+ {id:"rattazzi",name:"Urbano Rattazzi",life:"1808–1873",occupation:"Italian statesman and prime minister",date:"1861",place:"Italy",title:"Henry d’Ideville’s questionnaire album",status:"English translation",note:"The diplomat Henry d’Ideville recorded Rattazzi’s answers together with those of Mme de Solms. Frédéric Loliée’s Les femmes du Second Empire reproduces a table with both respondents; several of Rattazzi’s spaces are blank.",sources:[["Frédéric Loliée - Les femmes du Second Empire, questionnaire table (p.52 of PDF)","https://www.mediterranee-antique.fr/Fichiers_PdF/JKL/Loliee/Femmes_2_Empire.pdf#page=52"],["Henry d’Ideville - Journal d’un diplomate en Italie (1872)","https://books.google.com/books?id=wFNEAAAAIAAJ"]],rows:[
+ ["poet",null],["prose","Adolphe Thiers"],["painter","Raphael"],["occupation","Doing nothing"],["pleasure",null],["passion",null],["country","My own nation"],["government","A genuinely constitutional government"],["temperament","Gentle"],["sensation",null],["virtue",null],["detest","Hypocrisy"],["admiredPerson","Napoleon"],["favoriteBook",null],["wishes",null]]},
+ {id:"solms",name:"Marie de Solms",life:"1831–1902",occupation:"Writer and salonnière, later Marie Rattazzi",date:"1861",place:"Italy",title:"Henry d’Ideville’s questionnaire album",status:"English translation",note:"The writer Mme de Solms answered the diplomat Henry d’Ideville’s album during the same conversation as Urbano Rattazzi, whom she later married. Their replies survive in a side-by-side published table.",sources:[["Frédéric Loliée - Les femmes du Second Empire, questionnaire table (p.52 of PDF)","https://www.mediterranee-antique.fr/Fichiers_PdF/JKL/Loliee/Femmes_2_Empire.pdf#page=52"],["Henry d’Ideville - Journal d’un diplomate en Italie (1872)","https://books.google.com/books?id=wFNEAAAAIAAJ"]],rows:[
+ ["poet","Victor Hugo"],["prose","George Sand"],["painter","Titian and Delacroix"],["occupation","Writing"],["pleasure","Acting in plays"],["passion","Inspiring passion in others"],["country","France"],["government","The republic"],["temperament","Passionate"],["sensation","A confession"],["virtue","Heroism"],["detest","Hypocrisy"],["admiredPerson","Caesar and Garibaldi"],["favoriteBook","La Nouvelle Héloïse"],["wishes","To remain healthy, always be able to love without growing weary, and never grow old"]]},
+ {id:"zola",name:"Émile Zola",life:"1840–1902",occupation:"Novelist and journalist",date:"1 December 1892",place:"France",title:"Les Confidences de salon",status:"Selected responses · English translation",note:"Zola answered a questionnaire for La Revue illustrée. The facsimile is reproduced in Zola en images; only readable answers are included here.",sources:[["Zola en images - reproduced questionnaire, p. 56","https://upload.wikimedia.org/wikipedia/commons/2/22/Zola_en_images_-_280_illustrations_-_portraits%2C_caricatures%2C_documents_divers_%28IA_gri_33125013642968%29.pdf#page=56"],["Mouvances Francophones - discussion of the 1892 questionnaire","https://ojs.lib.uwo.ca/index.php/mf/article/download/24508/18581/66641#page=4"]],rows:[
+ ["character","I don't know"],["man","Kindness"],["woman","Tenderness"],["virtue","I don't know"],["fault","I don't know"],["occupation","Work"],["happiness","Doing nothing"],["misery","Being in need"],["other","Always in good health"],["place","Where I already live"],["color","Red"],["flower","Rose"],["animal","All of them"],["bird","All of them"],["hero","Those who earn their living"],["heroine","The same"],["food","Not drinking and eating little"],["names","The simplest ones"],["aversion","Not understanding"],["reform","One that would make everyone happy"],["gift","Eloquence"],["death","Suddenly"]]},
+ {id:"doyle",name:"Arthur Conan Doyle",life:"1859–1930",occupation:"Novelist and physician",date:"29 October 1899",place:"United Kingdom",title:"Autobiographical questionnaire",status:"Reading edition from transcription",note:"The Harry Ransom Center holds Doyle’s handwritten replies, catalogued as 29 October 1899. Two responses are partly illegible in the available secondary transcription and have not been guessed.",sources:[["Harry Ransom Center - original manuscript","https://hrc.contentdm.oclc.org/digital/collection/p15878coll8/id/386/"],["Kaplowitz Media - independent transcription","https://kaplowitz.blogspot.com/2022/03/on-confession-albums-proust.html"]],rows:[
+ ["virtue","Naturalness"],["man","Manliness"],["woman","Womanliness"],["occupation","Work"],["character","He really does not know"],["happiness","Time well filled"],["misery","Having nothing to do"],["colorFlower","No preference"],["other","Crossed-out answer; uncertain reading"],["place","Here"],["poet","Rudyard Kipling"],["artists","No particular opinions"],["hero","Men who quietly do their duty"],["heroine","The same"],["fictionHero","No particular favorite"],["fictionHeroine","Margaret in The Cloister and the Hearth"],["food","Anything if hungry, nothing otherwise"],["names","A good horse never had a bad name"],["aversion","Pretension and conceit"],["history","He is tolerant of all of them"],["mind","Jaded"],["toleration","All except an illegible qualification"],["motto","Hope for the best and prepare for the worst"]]},
+ {id:"cezanne",name:"Paul Cézanne",life:"1839–1906",occupation:"Painter",date:"c. 1897",place:"France",title:"Album-confidences",status:"One documented response",note:"Gustave Coquiot’s 1925 book Cézanne quotes one reply from an album in his possession. Later research dates the confession to around 1897. The full questionnaire has not yet been located in an accessible edition.",sources:[["Gustave Coquiot - Cézanne (1925), note 9","https://readingroo.ms/7/8/1/3/78132/78132-h/78132-h.htm"],["Confessions - Fabrice Touttavoult (1988), bibliography","https://books.google.com/books?id=vDK1AAAAIAAJ"],["Paul Cézanne and the Making of Modern Art History - dating","https://www.academia.edu/81654856/Paul_C%C3%A9zanne_and_the_Making_of_Modern_Art_History"]],rows:[
+ ["fictionHero","Frenhofer, the painter in Balzac’s The Unknown Masterpiece"]]},
+ {id:"proust-1887",name:"Marcel Proust",life:"1871–1922",occupation:"Novelist",date:"25 June 1887",place:"France",title:"Mes confidences",status:"Selected responses · English translation",note:"A third manuscript, signed and dated 25 June 1887, surfaced at the Salon du livre rare in 2018. It contains thirty responses; these are the ones quoted in publicly available reports.",sources:[["Évelyne Bloch-Dano - Un « nouveau » questionnaire (2018)","https://www.ebloch-dano.com/un-nouveau-questionnaire/"],["AFP - report on the 1887 questionnaire","https://www.lorientlejour.com/article/1108926/un-questionnaire-inedit-de-proust-mis-en-vente-a-paris.html"]],rows:[
+ ["color","The color of the eyes of the person I love"],["foreignPeople","At the moment, the Russian people, though not because Russia is France’s ally"],["occupation","Loving"],["pastime","Reading"],["friendshipBelief","Not in friendship, but in friends, especially female friends"],["motto","Love and doubt"]]}
+);
+
+const mallarme=entries.find(e=>e.id==="mallarme");
+mallarme.date="15 August 1888";
+mallarme.note="According to the Musée départemental Stéphane Mallarmé, the poet completed the questionnaire at Méry Laurent’s home on 15 August 1888.";
+mallarme.sources.push(["Musée départemental Stéphane Mallarmé - date of the questionnaire","https://www.musee-mallarme.fr/fr/actualites/confinement-le-musee-vient-vous-culturecheznous"]);
+
+// Editorial selection of broadly recognized cultural or intellectual figures.
+const famousNames=new Set(["Karl Marx","Friedrich Engels","Oscar Wilde","Marcel Proust","Camille Claudel","Claude Debussy","Stéphane Mallarmé","Mark Twain","Émile Zola","Arthur Conan Doyle","Paul Cézanne","Eleanor Marx"]);
+for (const e of entries) e.famous=famousNames.has(e.name);
+
+// Keep the original Marx entry as the landing page and organize the collection chronologically.
+const chronology=["solms","rattazzi","marx","jenny-westphalen","jenny-longuet","eleanor-marx","laura-marx","engels","twain","alfred","wilde","proust-young","proust-1887","claudel","mallarme","debussy","proust-later","zola","cezanne","doyle"];
+entries.sort((a,b)=>chronology.indexOf(a.id)-chronology.indexOf(b.id));
+
+const researchLeads=[
+ {title:"Jenny Marx’s wider circle",description:"65 questionnaires reproduced in the 2005 facsimile edition. Most have not yet been transcribed for this collection.",url:"https://openlibrary.org/works/OL18900784W/Familie_Marx_privat"},
+ {title:"Sarah Orne Jewett, Harriet Bates, Henry A. Huston and others",description:"Completed entries, 1874–1879, in Elizabeth Gilman’s Mental Photographs album. The catalogue confirms their existence but does not supply their answers.",url:"https://www.historicnewengland.org/explore/collections-access/gusn/359608"},
+ {title:"Jean Moréas, René Maizeroy, Francisque Sarcey and Francis Thomé",description:"The 1894 Revue illustrée index lists their Confidences de salon on pp. 165–168. The responses remain to be transcribed.",url:"https://fr.wikisource.org/wiki/Livre:Dumas_-_Revue_illustr%C3%A9e.pdf"},
+ {title:"Méry Laurent",description:"The Mallarmé museum documents her participation alongside Mallarmé; her own answers are not transcribed in the article.",url:"https://www.musee-mallarme.fr/fr/actualites/un-mardi-avec-mallarme-le-questionnaire-de-proust"},
+ {title:"Paul Verlaine",description:"Documented as having answered a Revue illustrée questionnaire, but the exact responses have not yet been verified.",url:"https://en.wikipedia.org/wiki/Confession_album"}
+];
+
+// Additional dated collections, read from published facsimiles and transcriptions.
+Object.assign(questions,{quality:"Favorite personal quality",writer:"Favorite writers",painterSculptor:"Favorite painters and sculptors",novelist:"Favorite novelist",opera:"Favorite opera",role:"Favorite role",theatre:"Favorite theatre",holiday:"Favorite holiday destination",era:"Favorite historical period",historyCharacter:"Favorite historical character"});
+const rowsOf=(a)=>Object.entries(a);
+const french=(id,name,life,occupation,page,a)=>({id,name,life,occupation,date:"1895",place:"France",title:"Les Confidences de salon",status:"Selected legible responses · English translation",note:"From the signed questionnaire published in La Revue illustrée, pp. 165–168. Uncertain readings have been omitted.",sources:[["La Revue illustrée - original facsimile","https://fr.wikisource.org/w/index.php?title=Fichier:Dumas_-_Revue_illustr%C3%A9e.pdf&page="+page]],rows:rowsOf(a)});
+entries.push(
+french("maizeroy","René Maizeroy","1856–1918","Novelist",187,{
+ man:"Bravery",woman:"Tenderness",quality:"Do I know?",occupation:"Listening to good music or fishing with a line",happiness:"To love and be loved",misery:"To have neither love nor friends",place:"Venice or Cap d’Antibes",color:"Mauve",flower:"Azaleas and chrysanthemums",animal:"Dog",bird:"Eagle",prose:"Chateaubriand and the Goncourts",poet:"Baudelaire and Ronsard",painter:"Leonardo da Vinci and Claude Monet",composer:"Wagner",fictionHero:"René and Don Quixote",fictionHeroine:"Manon Lescaut",hero:"Napoleon",heroine:"Saint Teresa",aversion:"Politics",history:"M. Thiers",military:"The campaign of France",gift:"Music",mind:"Letting myself live",toleration:"Faults of love",motto:"Nothing to wish for"
+}),
+french("moreas","Jean Moréas","1856–1910","Symbolist poet",188,{
+ character:"Of one piece",man:"Frankness",woman:"The opposite",quality:"Simplification",fault:"Laziness",occupation:"Doing nothing",happiness:"Living as I will live",misery:"To conceive of misfortune",other:"What I am",country:"This one",color:"All of them",flower:"Rose",animal:"Not sure",bird:"Minerva’s bird (the owl)",prose:"Rabelais, La Bruyère and Montesquieu",poet:"Ronsard, La Fontaine and Racine",painter:"Leonardo da Vinci and Nicolas Poussin",composer:"None",fictionHero:"Homer’s heroes",fictionHeroine:"Dido",hero:"André Chénier",heroine:"Whichever you wish",food:"I am not difficult",names:"It depends",aversion:"Christianity",history:"Franklin",military:"All victories",reform:"The next one",gift:"Health",death:"No preference",mind:"Excellent",toleration:"There are no faults",motto:"None"
+}),
+french("thome","Francis Thomé","1850–1909","Composer",190,{
+ character:"Habit without routine",man:"Frankness, whatever happens",woman:"Sincerity, even with herself",quality:"Whichever one finds best in me",fault:"Tell me",occupation:"Searching",happiness:"Finding without searching",misery:"Searching without finding",profession:"A theatre director who could stage his own plays",place:"The land of dreams",color:"Blue",flower:"Rose",animal:"A little dog",bird:"The one that sings best",prose:"Chateaubriand, Fromentin, Flaubert and Maupassant",poet:"Those whose verse I have set to music",painter:"Those who let me compose",fictionHero:"Men of convictions",hero:"Men who efface themselves",heroine:"Women who correct themselves",food:"Everything good",names:"Mine or yours, madam",aversion:"Lies",history:"Traitors",military:"The one that costs the least blood",death:"Without noticing",mind:"If only I knew",toleration:"Faults one regrets",motto:"Forget sometimes, forgive always"
+}),
+{id:"steiner",name:"Rudolf Steiner",life:"1861–1925",occupation:"Philosopher and founder of anthroposophy",date:"8 February 1892",place:"Weimar",title:"Grete Olden’s questionnaire",status:"English translation",note:"Steiner answered the questionnaire in Grete Olden’s album in Weimar. His German responses are preserved in a published transcription.",sources:[["Das Goetheanum - An Gottes Stelle den freien Menschen","https://dasgoetheanum.com/an-gottes-stelle-den-freien-menschen/"],["Uranos Archiv - Fragebogen","https://uranosarchiv.com/fragebogen/"]],rows:rowsOf({man:"Energy",woman:"Beauty",occupation:"Thinking and loving",happiness:"The same",profession:"Any profession in which one can use up all one’s energy",other:"Nietzsche before his mental collapse",era:"Times when there is something to do",place:"Indifferent",misery:"Not knowing what to do",character:"I do not know",writer:"Nietzsche, Hartmann and Hegel",painterSculptor:"Christian Daniel Rauch and Michelangelo",composer:"Beethoven",colorFlower:"Violet; autumn crocus",hero:"Attila, Napoleon I and Caesar",heroine:"Catherine of Russia",fictionHero:"Prometheus",names:"Radegunde; for men’s names, women’s choice",history:"The weak",toleration:"Any, once understood",aversion:"Pedantry and orderliness",dread:"Punctuality",food:"Frankfurters, cognac and black coffee",temperament:"Changeability",motto:"Put the free human being in the place of God"})},
+{id:"schmidt-cabanis",name:"Richard Schmidt-Cabanis",life:"1838–1903",occupation:"Poet, actor and satirist",date:"1891",place:"Germany",title:"Fragebogen",status:"Condensed English translation · verse satire",note:"In Lachende Lieder, the author prints a humorous verse response to a questionnaire dated 1891. The long answers are summarized here rather than presented as literal quotations.",sources:[["Lachende Lieder - German text","https://projekt-gutenberg.org/authors/richard-schmidt-cabanis/books/lachende-lieder/chapter/2/?gl_reading_mode=1"]],rows:rowsOf({man:"Wisdom, worldliness, loyalty, modesty, artistic taste, ambition, steadfastness, sociability, courage and charm - improbably all in one person",woman:"Charm, passion, chastity, wit, domesticity, independence and playfulness - a collection of contradictions",occupation:"Observing myself without a questionnaire, and discovering that I have lied to myself",happiness:"Having a ticket to Ibsen’s Ghosts and finding that the theatre has substituted a farce",profession:"Any in which one is useful",other:"The Russian tsar, so as to sell my kingdoms and live abroad on the interest",era:"I wish I had truly lived in my youth; I am learning about life before the grave",place:"Anywhere with health, faith and a cheerful heart, except Siberia and the African swamps",misery:"Disability or blindness and the memory of happier days; worse, devoting oneself to someone unworthy",character:"Dissatisfaction with myself",writer:"Goethe, Lessing, Jean Paul, Dickens and Cervantes",painterSculptor:"The sun and nature",composer:"Spring itself",colorFlower:"Red roses and blue violets",hero:"The combined energy of Caesar, Napoleon and Alexander, turned toward popular welfare and freedom",heroine:"Mothers who give their sons for their country",fictionHero:"Nathan, Götz, Marquis Posa and Byron’s Don Juan",names:"Too many beloved women’s names to mention discreetly",history:"Leaders with strong wills and weak deeds who bring harm upon peoples",toleration:"The reader’s faults, if the reader forgives mine",aversion:"England while traveling, bedbugs, knouts, religious hatred and those who profit from charity",dread:"Spiritless bodies, adulterated wine and heavily made-up women",food:"Champagne and oysters, when they become everyday food",temperament:"Choleric when patience is wise, sanguine when distrust is wise, phlegmatic when building a fortune, melancholic at my last coin",motto:"Learn to suffer without complaint; do not envy pessimists who complain without suffering"})}
+);
+const stage=(id,name,occupation,date,url,a)=>({id,name,life:"",occupation,date,place:"New Zealand (publication)",title:"Theatrical confessions",status:"Selected legible responses · reading edition",note:"A signed questionnaire published in the New Zealand Illustrated Magazine. Uncertain readings are omitted.",sources:[["Papers Past - New Zealand Illustrated Magazine facsimile",url]],rows:rowsOf(a)});
+const nzOct="https://paperspast.natlib.govt.nz/periodicals/NZI19011001.2.";
+const nzApr="https://paperspast.natlib.govt.nz/imageserver/periodicals/P29pZD1OWkkxOTAyMDQwMSZnZXRwZGY9dHJ1ZQ%3D%3D";
+entries.push(
+stage("waldorf","Janet Waldorf","Actress","1 October 1901",nzOct+"27",{virtue:"Honesty",occupation:"Acting",pastime:"Stamp collecting",opera:"Lohengrin",role:"Rosalind",composer:"Wagner",theatre:"Daly’s Theatre, New York",poet:"Shakespeare",novelist:"Dickens",flower:"Rose",color:"Pink",aversion:"Affectation",happiness:"Still uncertain",holiday:"Near the sea",motto:"Be charitable"}),
+stage("janson","Agnes Janson","Contralto","1 October 1901",nzOct+"24",{virtue:"Absolute truthfulness",occupation:"Studying music",pastime:"Reading",opera:"Several",role:"Azucena",composer:"Beethoven",poet:"Tennyson",novelist:"Viktor Rydberg",flower:"Mignonette",color:"Yellow",aversion:"Humbugs",happiness:"Giving pleasure to others",holiday:"Sweden",motto:"Do not boast of your ancestors’ honor; each person has only their own (translated from Swedish)"}),
+stage("eugene","Max Eugene","Baritone","1 October 1901",nzOct+"25",{virtue:"Honesty",occupation:"Study",pastime:"Walking",opera:"Tannhäuser",role:"Valentin",composer:"Gounod",theatre:"Teatro Guadalajara, Mexico",poet:"Shakespeare",novelist:"Hocking",flower:"Violet",color:"Dark blue",happiness:"To be loved",holiday:"The seaside"}),
+stage("sheridan","John F. Sheridan","Actor and comedian","1 October 1901",nzOct+"26",{virtue:"A true friend",occupation:"A long morning nap",pastime:"Backing a winner",opera:"The Bohemian Girl",role:"My old pal, the Widow",composer:"Arthur Sullivan",theatre:"Where business is best",poet:"Shakespeare",novelist:"Marie Corelli",flower:"Pure white rose",color:"Blue",aversion:"An insincere friend",happiness:"A bright, happy life",holiday:"London or Paris",motto:"Treat others as you would want them to treat you"}),
+stage("manning","Ambrose Manning","Actor","April 1902",nzApr,{virtue:"Sincerity",occupation:"Playing good parts",pastime:"Reading and sketching",opera:"Carmen",role:"Any good one",composer:"Sir Arthur Sullivan",poet:"Shakespeare",novelist:"Charles Dickens",flower:"Violets",color:"Blue",aversion:"A liar",happiness:"A long holiday",holiday:"Isle of Man",motto:"No motto"}),
+stage("crawford","Alice Crawford","Actress","14 February 1902",nzApr,{virtue:"Honesty",occupation:"Reading",pastime:"Walking",opera:"La Bohème",composer:"Blumenthal",theatre:"Princess Theatre, Melbourne",poet:"Tennyson",novelist:"Thackeray",flower:"Rose",color:"Blue",aversion:"A drunken man",happiness:"Realizing my ambitions",motto:"Excelsior"}),
+stage("sheen","Frank J. Sheen","Actor","April 1902",nzApr,{virtue:"Sincerity",occupation:"The stage",pastime:"Reading",opera:"La sonnambula",composer:"Wagner",theatre:"Empire Theatre, New York",poet:"Longfellow",novelist:"Dickens",flower:"Rose",color:"Red",aversion:"Vegetarianism",happiness:"Success",holiday:"Atlantic City"}),
+{id:"moses",name:"Otto A. Moses",life:"",occupation:"Album contributor; possibly the inventor of the same name",date:"July 1871",place:"United States",title:"Mental Photographs",status:"Selected responses from manuscript",note:"A humorous handwritten entry in a family confession album, reproduced in a family history. The identification with the inventor Otto A. Moses is tentative.",sources:[["Family history - signed manuscript facsimile","https://www.judithwshanks.com/old_family_things/RIMbook_CH5_12MAR10b.pdf#page=9"],["Patent of Otto A. Moses (possible identification)","https://patents.google.com/patent/US286953A/en"]],rows:rowsOf({color:"Red, white and blue",fictionHero:"Paul himself",favoriteBook:"Watts on the Mind",occupation:"Not poking fun at a hornet’s nest",misery:"Want, in either sense",sublimePassion:"Beethoven’s Sonata Appassionata",words:"Now I lay me down to sleep",sadWords:"If I should die before I wake"})}
+);
+// A related later literary album has a different set of prompts.
+const literaryPrompts=["Greatest literary genius","Greatest poet ever","Greatest prose writer ever","Greatest stylist apart from genius","Greatest genius without style","Favorite deceased Greek writer","Favorite deceased Latin writer","Favorite deceased English writer","Favorite deceased Italian writer","Favorite deceased German writer","Favorite deceased Russian writer","Favorite deceased French writer","Favorite deceased Spanish writer","Favorite deceased Scandinavian writer","Three renowned writers you dislike","Greatest deceased English poet","Favorite living English poet","Worst esteemed deceased English poet","Worst living English poet","Best living English playwright","Worst living English playwright","Best living English novelist","Worst living English novelist","Best living prose writer","Worst living prose writer","Most overrated living English writer","Most underrated English writer, living or dead","Best deceased English novelist","Best deceased critic","Best living critic","Worst living critic","Best children’s book","Best bedside book","Favorite deceased humorist","Favorite living humorist","Favorite English essayist","Best English biography","Deceased man of letters whose character you most dislike","Contemporary author still read in 25 years"];
+literaryPrompts.forEach((p,i)=>questions["lit"+(i+1)]=p);
+const litUrl="https://www.dominicwinter.co.uk/Auction/Lot/lot-622---woolf-virginia-1882-1941-really--truly-1915/?lot=362302&sd=1";
+const literary=(id,name,life,occupation,date,image,answers)=>({id,name,life,occupation,date,place:"United Kingdom",title:"Really & Truly: A Book of Literary Confessions",later:true,status:image?"Selected legible responses · reading edition":"One documented response",note:image?"A later cousin of the personal confession album. The 1915 printed questionnaire was completed by this writer; the manuscript is reproduced in the auction gallery (image "+image+"). Uncertain or blank answers are omitted. The words ‘living’ and ‘deceased’ refer to the date of the response.":"The auction catalogue quotes this answer but does not reproduce the rest of the questionnaire.",sources:[["Dominic Winter - original album, catalogue and gallery",litUrl]],rows:answers.flatMap((a,i)=>a? [["lit"+(i+1),a]]:[])});
+entries.push(
+literary("woolf","Virginia Woolf","1882–1941","Novelist and essayist","3 May 1924",1,["Shakespeare","Shakespeare","Plato","Landor","Dostoevsky","Plato and Homer","Lucretius","Sir Thomas Browne, Milton and Keats","I have only read Dante","None","Tolstoy","Villon and Saint-Simon","None","None","Stevenson, Ruskin and Mrs. Meynell","Milton","Yeats","Southey","J. C. Squire","Shaw","Drinkwater","Hardy","Hardy","Anatole France (in French); perhaps E. M. Forster","A. C. Benson","Belloc","Walter Scott","Jane Austen","Coleridge","T. S. Eliot and Clive Bell","Edward Shanks","Gulliver’s Travels","The Goncourt journals","Boswell and Pepys","Lytton Strachey","Charles Lamb","Boswell’s Johnson","I like all dead men of letters","Max Beerbohm entirely; many others in part"]),
+literary("macaulay","Rose Macaulay","1881–1958","Novelist and essayist","16 December 1923",6,["I don’t know","Shakespeare","Plato","The translators of the Authorized Version of the Bible","None","Herodotus and Theocritus","Tacitus and Catullus","Samuel Pepys and Shakespeare","Boccaccio and Dante","The brothers Grimm and Heine","Turgenev and Dostoevsky","Montaigne and Villon","Cervantes","Hans Andersen","Thomas Carlyle, Walt Whitman and Samuel Richardson","Shakespeare","Walter de la Mare","Tupper or Alfred Austin",null,"Bernard Shaw","Dr. Marie Stopes","George Moore","Ruby M. Ayres","Anatole France","Amanda Ros","D. H. Lawrence","None","Jane Austen","Sainte-Beuve","Brandes","J. Middleton Murry","Masterman Ready",null,"Sidney Smith","Max Beerbohm","Charles Lamb","Boswell’s Johnson","George Meredith","J. G. Frazer"]),
+literary("lynd","Robert Lynd","1879–1949","Essayist and critic","21 March 1924",8,["Shakespeare","Shakespeare","Plato, I suppose","Pindar","Plutarch","Homer","Horace","Shakespeare","Boccaccio","Heine","Chekhov","Molière or Montaigne","Cervantes","Ibsen","De Quincey, Pindar and Hegel","Shakespeare","Yeats (Irish)","Dryden","T. S. Eliot","Shaw (Irish)","Shaw (Irish)","Conrad in Youth","William Le Queux","Hilaire Belloc","A. S. M. Hutchinson","Probably Kipling","Shakespeare","Dickens","Dr. Johnson","Squire","T. S. Eliot","The Old, Old Fairy Tales","Boswell’s Johnson","Shakespeare","Max Beerbohm","Lamb","Boswell","Proust","Yeats"]),
+literary("clodd","Edward Clodd","1840–1930","Writer and anthropologist","13 June 1924",11,["Shakespeare","Homer","Gibbon","I don’t know","I don’t know","Herodotus","Lucretius","Huxley",null,null,null,"Balzac","Cervantes",null,"No dislikes","Matthew Arnold (he changes the question to favorite)","No favorite","Alfred Austin","Alfred Noyes","Cannot say","I don’t know","I don’t know","Hall Caine","I don’t know","I don’t know","H. G. Wells","Ignoramus","Ignoramus","Ignoramus","Ignoramus","Ignoramus","Any book of fairy tales","Montaigne’s Essays","Thomas Hood","Owen Seaman","Hazlitt","Boswell’s Johnson","No dislikes","I am not a prophet"]),
+literary("irwin","Margaret Irwin","1889–1967","Novelist","12 June 1927",12,["Shakespeare","Coleridge","Swift","Sterne",null,null,null,"Ford and Scott",null,null,"Dostoevsky","Tristan by Thomas",null,"Beowulf","Arthur Waley, James Joyce and Rebecca West","Chaucer","Walter de la Mare","Southey","John Drinkwater","J. M. Barrie","J. Drinkwater","Stella Benson","H. G. Wells","D. H. Lawrence","Storm Jameson","James Joyce","Wordsworth","Sir Walter Scott","Hazlitt","Edwin Muir","St. John Ervine","The Fairchild Family","The Anatomy of Melancholy","Lewis Carroll","Stella Benson","Sir Thomas Browne",null,"Oscar Wilde","Stella Benson"]),
+literary("belloc","Hilaire Belloc","1870–1953","Writer and historian","c. 1923–1927",null,["Homer"])
+);
+for(const name of ["Rudolf Steiner","Virginia Woolf","Hilaire Belloc","Jean Moréas","Rose Macaulay"])famousNames.add(name);
+for(const e of entries)e.famous=famousNames.has(e.name);
+const year=e=>Number(e.date.match(/\b(?:18|19)\d{2}\b/)?.[0]||9999);
+entries.sort((a,b)=>year(a)-year(b));
+researchLeads.splice(researchLeads.findIndex(x=>x.title.startsWith("Jean Moréas")),1,
+ {title:"Francisque Sarcey (declined)",description:"The critic declined the Revue illustrée questionnaire; his letter appears beside the three newly included salon confessions.",url:"https://fr.wikisource.org/w/index.php?title=Fichier:Dumas_-_Revue_illustr%C3%A9e.pdf&page=189"});
+researchLeads.push({title:"Rebecca West, Stella Benson, Margaret Kennedy and others",description:"Further entries in the Really & Truly literary album are identified in the auction catalogue, but their responses are not reproduced in the available photographs.",url:litUrl});
+
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const make = (tag, value, props={}) => {const e=document.createElement(tag);if(value!==null&&value!==undefined)e.textContent=value;for(const [k,v] of Object.entries(props)){if(k==="class")e.className=v;else e.setAttribute(k,v)}return e};
+const readHref=id=>"#read/"+id;
+let current="marx";
+let mode="read";
+let question="happiness";
+const normalize=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const filteredPool=()=>entries.filter(e=>(!$("famous-only").checked||e.famous)&&($("scope").value==="all"||($("scope").value==="literary")===!!e.later));
+const addStar=(el,e)=>{if(e.famous)el.append(make("span","*",{class:"famous-star",title:"Famous figure","aria-label":"Famous figure"}));return el};
+const queryMatch=(item,term)=>normalize([item.name,item.date,item.title,item.occupation,...item.rows.flatMap(row=>[questions[row[0]],...row.slice(1)])].join(" ")).includes(term);
+function renderList(){
+ const list=$("collection-list"),term=normalize($("search").value.trim());
+ list.replaceChildren();
+ const visible=filteredPool().filter(e=>queryMatch(e,term));
+ const people=new Set(visible.map(e=>e.name)).size;
+ visible.forEach(e=>{
+   const li=make("li"),a=make("a",e.name,{href:readHref(e.id)});
+   if(e.id===current&&mode==="read")a.setAttribute("aria-current","page");
+   li.append(addStar(a,e),make("small",e.date+(e.name==="Marcel Proust"?" · "+e.title:"")));
+   list.append(li);
+ });
+ $("search-status").textContent=visible.length?visible.length+" "+(term?"matching ":"")+(visible.length===1?"entry":"entries")+" · "+people+" "+(people===1?"person":"people"):"No matching entries";
+}
+function answerText(row){
+ const fragment=document.createDocumentFragment();
+ if(row[1]===null){fragment.append(make("i","No answer recorded"));return fragment}
+ if(row.length>=5){fragment.append(make("p",row[1]),make("small",row[2]),make("p",row[3]),make("small",row[4]))}else fragment.append(make("p",row[1]));
+ return fragment;
+}
+function renderEntry(){
+ const pool=filteredPool(),index=pool.findIndex(e=>e.id===current),e=pool[index],article=$("entry");
+ article.replaceChildren();
+ article.append(addStar(make("h2",e.name),e),make("p",[e.life,e.occupation].filter(Boolean).join(" · "),{class:"meta"}),make("h3",e.title+" · "+e.date),make("p",e.place+" · "+e.status,{class:"reading-label"}));
+ const context=make("details");context.append(make("summary","Context and sources"),make("p",e.note));
+ const src=make("ul");e.sources.forEach(([label,url])=>{const li=make("li");li.append(make("a",label,{href:url,target:"_blank",rel:"noreferrer noopener"}));src.append(li)});context.append(src);article.append(context);
+ const dl=make("dl");
+ e.rows.forEach((row,i)=>{
+  const dt=make("dt"),a=make("a",questions[row[0]],{href:"#compare/"+row[0],title:"Compare answers to this question"});
+  dt.append(a);const dd=make("dd");dd.append(answerText(row));dl.append(dt,dd);
+ });
+ article.append(dl);
+ const sources=make("p");sources.append(make("a","View source",{href:e.sources[0][1],target:"_blank",rel:"noopener noreferrer"}));article.append(sources);
+ $("prev").disabled=index===0;$("next").disabled=index===pool.length-1;$("random").disabled=pool.length<2;
+ $("prev").textContent=index===0?"Previous":"Previous: "+pool[index-1].name;
+ $("next").textContent=index===pool.length-1?"Next":"Next: "+pool[index+1].name;
+ $("read-link").href=readHref(current);
+ document.title=e.name+" | Confessions";
+}
+function compareRows(e,key){
+ const exact=e.rows.find(row=>row[0]===key);
+ if(exact)return exact;
+ if((key==="color"||key==="flower")&&e.rows.some(row=>row[0]==="colorFlower"))return e.rows.find(row=>row[0]==="colorFlower");
+ return null;
+}
+function renderComparison(){
+ $("compare-select").value=question;
+ const root=$("compare-results");root.replaceChildren();
+ const questionEntries=filteredPool().map(e=>[e,compareRows(e,question)]).filter(([e,row])=>row&&row[1]!==null);
+ if(!questionEntries.length){root.append(make("p","No answers recorded for this prompt."));return}
+ questionEntries.forEach(([e,row])=>{
+   const div=make("div",null,{class:"compare-answer"});
+   div.append(make("h3",row[1]));
+   if(row.length>=5){
+     div.append(make("small",row[2]),make("h3",row[3],{class:"variant"}),make("small",row[4]));
+   }
+   if(row[0]!==question)div.append(make("small","Combined color and flower question"));
+   const respondent=make("p",null,{class:"respondent"});
+   respondent.append(addStar(make("a",e.name,{href:readHref(e.id)}),e),document.createTextNode(" · "+e.date));
+   div.append(respondent);root.append(div);
+ });
+ document.title=questions[question]+" | Confessions";
+ $("compare-link").href="#compare/"+question;
+}
+function render(){
+ const parts=location.hash.replace(/^#/,"").split("/");
+ if(parts[0]==="compare"){mode="compare";question=Object.hasOwn(questions,parts[1])?parts[1]:"happiness"}
+ else if(parts[0]==="about"){mode="about";document.title="About | Confessions"}
+ else{mode="read";const pool=filteredPool();current=pool.some(e=>e.id===parts[1])?parts[1]:(pool.find(e=>e.id==="marx")||pool[0]).id;if(parts[0]==="read"&&current!==parts[1])history.replaceState(null,"",readHref(current));}
+ $("reader").hidden=mode!=="read";$("comparison").hidden=mode!=="compare";$("about").hidden=mode!=="about";
+ for(const [m,id] of [["read","read-link"],["compare","compare-link"],["about","about-link"]]){
+  const a=$(id);if(m===mode)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+ }
+ refreshQuestions();renderList();if(mode==="read")renderEntry();if(mode==="compare")renderComparison();
+}
+function refreshQuestions(){const usedKeys=new Set(filteredPool().flatMap(e=>e.rows.map(row=>row[0])));const select=$("compare-select");select.replaceChildren();for(const k of Object.keys(questions).filter(k=>usedKeys.has(k)))select.append(make("option",questions[k],{value:k}));if(!usedKeys.has(question)){question=usedKeys.has("happiness")?"happiness":select.value;if(mode==="compare")history.replaceState(null,"","#compare/"+question);}select.value=question;$("compare-link").href="#compare/"+question;}
+$("compare-select").addEventListener("change",()=>location.hash="#compare/"+$("compare-select").value);
+$("search").addEventListener("input",renderList);
+$("famous-only").addEventListener("change",()=>render());
+$("scope").addEventListener("change",()=>render());
+function step(n){const pool=filteredPool(),i=pool.findIndex(e=>e.id===current);if(pool[i+n])location.hash=readHref(pool[i+n].id)}
+$("prev").addEventListener("click",()=>step(-1));$("next").addEventListener("click",()=>step(1));
+$("random").addEventListener("click",()=>{const other=filteredPool().filter(e=>e.id!==current);if(other.length)location.hash=readHref(other[Math.floor(Math.random()*other.length)].id)});
+window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
+document.addEventListener("keydown",e=>{if(mode!=="read"||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||["INPUT","SELECT","TEXTAREA","BUTTON","A","SUMMARY"].includes(document.activeElement.tagName))return;if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)});
+render();
+
+</script>
+</body>
+</html>
